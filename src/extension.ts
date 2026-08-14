@@ -93,11 +93,10 @@ function provideGlyphHover(document: vscode.TextDocument, position: vscode.Posit
 
     const offset = document.offsetAt(position);
     for (const glyph of matches) {
-        if (offset < glyph.offset || !isValidPathData(glyph.d)) {
-            continue;
-        }
-        const tagEnd = text.indexOf('>', glyph.offset);
-        if (tagEnd < 0 || offset > tagEnd) {
+        // The rendered icon is attached to the tag's first character, so only
+        // hovering the icon itself (or the '<' it sits against) pops a preview
+        // — not the rest of the tag or line.
+        if (offset < glyph.offset || offset > glyph.offset + 1 || !isValidPathData(glyph.d)) {
             continue;
         }
 
@@ -117,7 +116,7 @@ function provideGlyphHover(document: vscode.TextDocument, position: vscode.Posit
         markdown.appendMarkdown(`![${label.replace(/[[\]]/g, '')}](${preview})\n\n`);
         markdown.appendMarkdown(`**${label}**`);
 
-        const range = new vscode.Range(document.positionAt(glyph.offset), document.positionAt(tagEnd + 1));
+        const range = new vscode.Range(document.positionAt(glyph.offset), document.positionAt(glyph.offset + 1));
         return new vscode.Hover(markdown, range);
     }
     return undefined;

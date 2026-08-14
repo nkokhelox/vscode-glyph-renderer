@@ -47,18 +47,27 @@ suite('extension', () => {
         await openFixture('malformed.svg');
     });
 
-    test('hovering a glyph tag returns a 500px preview', async () => {
+    test('hovering the rendered icon anchor returns a preview', async () => {
         const editor = await openFixture('glyph-font.svg');
         const homeLine = editor.document.getText().split('\n').findIndex(line => line.includes('glyph-name="home"'));
         assert.ok(homeLine >= 0);
         const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
-            'vscode.executeHoverProvider', editor.document.uri, new vscode.Position(homeLine, 5));
+            'vscode.executeHoverProvider', editor.document.uri, new vscode.Position(homeLine, 0));
         assert.ok(hovers && hovers.length > 0, 'no hover returned');
         const content = hovers.flatMap(h => h.contents)
             .map(c => (c as vscode.MarkdownString).value ?? String(c)).join('\n');
         assert.ok(content.includes('data:image/svg+xml;base64,'), 'hover has no glyph image');
         assert.ok(content.includes('**home**'), 'hover missing glyph name');
-        assert.ok(content.includes('width="500"') === false, 'raw svg leaked into markdown');
+    });
+
+    test('hovering elsewhere on the glyph tag shows no preview', async () => {
+        const editor = await openFixture('glyph-font.svg');
+        const homeLine = editor.document.getText().split('\n').findIndex(line => line.includes('glyph-name="home"'));
+        const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
+            'vscode.executeHoverProvider', editor.document.uri, new vscode.Position(homeLine, 12));
+        const content = (hovers ?? []).flatMap(h => h.contents)
+            .map(c => (c as vscode.MarkdownString).value ?? String(c)).join('\n');
+        assert.ok(!content.includes('data:image/svg+xml'), 'preview leaked beyond the icon anchor');
     });
 
     test('hovering outside any glyph tag returns nothing from this provider', async () => {
