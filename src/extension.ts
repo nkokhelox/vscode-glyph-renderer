@@ -122,14 +122,14 @@ function updateGlyphDecorations(document: vscode.TextDocument) {
         // Zero-length range: the `before` icon renders immediately ahead of '<glyph',
         // correct mid-line and with multiple glyphs on one line.
         const range = new vscode.Range(position, position);
-        const iconKey = `${glyph.d}|${glyph.fill}|${glyph.horizAdvX}|${glyph.unitsPerEm}`;
+        const iconKey = `${glyph.d}|${glyph.fill}|${glyph.horizAdvX}|${glyph.unitsPerEm}|${glyph.ascent}|${glyph.descent}`;
         let entry = byIcon.get(iconKey);
         if (!entry) {
             // 1em tracks the editor font size; margin 0 plus a 1ch gap after the
             // icon = exactly one typed space between the icon and '<glyph'.
             const attachment = (themeColor: string) => ({
                 before: {
-                    contentIconPath: vscode.Uri.parse(glyphSvgDataUri(glyph.d, glyph.fill, glyph.horizAdvX, glyph.unitsPerEm, { renderMode, strokeWidth, themeColor, iconPixels })),
+                    contentIconPath: vscode.Uri.parse(glyphSvgDataUri(glyph.d, glyph.fill, glyph.horizAdvX, glyph.unitsPerEm, { renderMode, strokeWidth, themeColor, iconPixels, ascent: glyph.ascent, descent: glyph.descent })),
                     width: '1em',
                     height: '1em',
                     margin: '0 1ch 0 0',

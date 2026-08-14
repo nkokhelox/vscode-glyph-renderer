@@ -10,6 +10,12 @@ suite('glyphSvg', () => {
         assert.ok(svg.includes('transform="translate(0,1024) scale(1,-1)"'));
     });
 
+    test('covers the descent so nothing clips at the bottom', () => {
+        const svg = glyphSvg('M0 0h10v10z', null, 1024, 1024, { ...BASE, ascent: 960, descent: -64 });
+        assert.ok(svg.includes('transform="translate(0,960) scale(1,-1)"'));
+        assert.ok(svg.includes('viewBox="0 0 1024 1024"')); // ascent - descent
+    });
+
     test('fill-mode viewBox is edge-to-edge (no breathing room)', () => {
         const svg = glyphSvg('M0 0h10v10z', null, 512, 1024, BASE);
         assert.ok(svg.includes('viewBox="0 0 512 1024"'));

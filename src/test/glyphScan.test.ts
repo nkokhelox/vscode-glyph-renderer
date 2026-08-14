@@ -48,6 +48,17 @@ suite('scanGlyphs', () => {
         assert.strictEqual(matches[0].unitsPerEm, 1024);
         assert.strictEqual(matches[0].horizAdvX, 1024); // falls back to font horiz-adv-x
         assert.strictEqual(matches[1].horizAdvX, 512);  // glyph attribute wins
+        assert.strictEqual(matches[0].ascent, 960);
+        assert.strictEqual(matches[0].descent, -64);
+    });
+
+    test('ascent defaults to unitsPerEm and descent to 0', () => {
+        const matches = scanGlyphs(`<glyph d="M0 0h1z"/>`, 100);
+        assert.strictEqual(matches[0].ascent, DEFAULT_UNITS_PER_EM);
+        assert.strictEqual(matches[0].descent, 0);
+        const scoped = scanGlyphs(`<font-face units-per-em="900"/><glyph d="M0 0h1z"/>`, 100);
+        assert.strictEqual(scoped[0].ascent, 900);
+        assert.strictEqual(scoped[0].descent, 0);
     });
 
     test('two glyphs on one line get distinct offsets', () => {

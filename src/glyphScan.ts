@@ -8,6 +8,8 @@ export interface GlyphMatch {
     unicode: string | null;
     horizAdvX: number;         // resolved: glyph attr -> font horiz-adv-x -> unitsPerEm
     unitsPerEm: number;        // resolved: nearest preceding <font-face units-per-em> -> 1024
+    ascent: number;            // from <font-face>, default unitsPerEm
+    descent: number;           // from <font-face> (typically negative), default 0
 }
 
 export const DEFAULT_UNITS_PER_EM = 1024;
@@ -67,6 +69,14 @@ function positiveNumber(value: string | undefined): number | undefined {
     return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 }
 
+function finiteNumber(value: string | undefined): number | undefined {
+    if (value === undefined) {
+        return undefined;
+    }
+    const parsed = Number(value);
+    return Number.isFinite(parsed) ? parsed : undefined;
+}
+
 export function scanGlyphs(text: string, maxGlyphs: number): GlyphMatch[] {
     if (text.length > MAX_SCAN_LENGTH || !text.includes('<glyph')) {
         return [];
@@ -83,6 +93,8 @@ export function scanGlyphs(text: string, maxGlyphs: number): GlyphMatch[] {
 
     const matches: GlyphMatch[] = [];
     let unitsPerEm = DEFAULT_UNITS_PER_EM;
+    let ascent: number | undefined;
+    let descent: number | undefined;
     let fontHorizAdvX: number | undefined;
 
     TAG_START_RE.lastIndex = 0;
@@ -102,9 +114,13 @@ export function scanGlyphs(text: string, maxGlyphs: number): GlyphMatch[] {
             case 'font':
                 fontHorizAdvX = positiveNumber(attributes['horiz-adv-x']);
                 unitsPerEm = DEFAULT_UNITS_PER_EM;
+                ascent = undefined;
+                descent = undefined;
                 break;
             case 'font-face':
                 unitsPerEm = positiveNumber(attributes['units-per-em']) ?? DEFAULT_UNITS_PER_EM;
+                ascent = finiteNumber(attributes['ascent']);
+                descent = finiteNumber(attributes['descent']);
                 break;
             case 'glyph':
                 matches.push({
@@ -115,6 +131,8 @@ export function scanGlyphs(text: string, maxGlyphs: number): GlyphMatch[] {
                     unicode: attributes['unicode'] ?? null,
                     horizAdvX: positiveNumber(attributes['horiz-adv-x']) ?? fontHorizAdvX ?? unitsPerEm,
                     unitsPerEm: unitsPerEm,
+                    ascent: ascent ?? unitsPerEm,
+                    descent: descent ?? 0,
                 });
                 break;
         }
