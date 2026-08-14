@@ -1,6 +1,6 @@
 'use strict';
 import * as assert from 'assert';
-import { glyphSvg, glyphSvgDataUri, GlyphSvgOptions } from '../glyphSvg';
+import { glyphSvg, glyphSvgDataUri, pathBounds, GlyphSvgOptions } from '../glyphSvg';
 
 const BASE: GlyphSvgOptions = { renderMode: 'mixed', strokeWidth: 10, themeColor: '#424242' };
 
@@ -78,6 +78,53 @@ suite('glyphSvg', () => {
     test('escapes double quotes in path data', () => {
         const svg = glyphSvg('M0 0"h10', null, 1024, 1024, BASE);
         assert.ok(svg.includes('d="M0 0&quot;h10"'));
+    });
+});
+
+suite('pathBounds', () => {
+    test('absolute and relative linetos', () => {
+        assert.deepStrictEqual(pathBounds('M10 20L30 40z'), { minX: 10, minY: 20, maxX: 30, maxY: 40 });
+        assert.deepStrictEqual(pathBounds('m10 20l20 20z'), { minX: 10, minY: 20, maxX: 30, maxY: 40 });
+    });
+
+    test('h/v and implicit lineto after moveto', () => {
+        assert.deepStrictEqual(pathBounds('M0 0h100v50'), { minX: 0, minY: 0, maxX: 100, maxY: 50 });
+        assert.deepStrictEqual(pathBounds('M0 0 10 10 20 5'), { minX: 0, minY: 0, maxX: 20, maxY: 10 });
+    });
+
+    test('curve control points are covered', () => {
+        const bounds = pathBounds('M0 0C0 200 100 200 100 0');
+        assert.ok(bounds && bounds.maxY >= 200 && bounds.maxX === 100);
+        const quad = pathBounds('M0 0Q50 -100 100 0');
+        assert.ok(quad && quad.minY <= -100);
+    });
+
+    test('negative coordinates below the baseline', () => {
+        const bounds = pathBounds('M0-64h512v1024h-512z');
+        assert.deepStrictEqual(bounds, { minX: 0, minY: -64, maxX: 512, maxY: 960 });
+    });
+
+    test('returns undefined for garbage', () => {
+        assert.strictEqual(pathBounds(''), undefined);
+        assert.strictEqual(pathBounds('hello'), undefined);
+    });
+});
+
+suite('viewBox expansion', () => {
+    test('artwork wider than the advance scales down instead of clipping', () => {
+        const svg = glyphSvg('M0 0h2048v10z', null, 1024, 1024, BASE);
+        assert.ok(svg.includes('viewBox="0 0 2048 1024"'));
+    });
+
+    test('artwork above the ascent grows the box upward', () => {
+        const svg = glyphSvg('M0 0h10v2000h-10z', null, 1024, 1024, { ...BASE, ascent: 960, descent: -64 });
+        // y1 = 2000, y0 = -64 -> height 2064, top at ascent - y1 = -1040
+        assert.ok(svg.includes('viewBox="0 -1040 1024 2064"'));
+    });
+
+    test('artwork inside the font box keeps the plain font viewBox', () => {
+        const svg = glyphSvg('M10 10h100v100h-100z', null, 1024, 1024, BASE);
+        assert.ok(svg.includes('viewBox="0 0 1024 1024"'));
     });
 });
 

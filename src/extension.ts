@@ -6,6 +6,7 @@ import { glyphSvgDataUri, RenderMode } from './glyphSvg';
 const LIGHT_THEME_COLOR = '#424242';
 const DARK_THEME_COLOR = '#C5C5C5';
 const DEBOUNCE_MS = 300;
+const HOVER_PREVIEW_PIXELS = 500;
 
 let enabled = true;
 let renderMode: RenderMode = 'mixed';
@@ -43,6 +44,7 @@ export function activate(context: vscode.ExtensionContext) {
             }
             disposeDecorations(documentKey);
         }),
+        vscode.languages.registerHoverProvider('*', { provideHover: provideGlyphHover }),
     );
 
     vscode.window.visibleTextEditors.forEach(editor => updateGlyphDecorations(editor.document));
@@ -73,6 +75,56 @@ function scheduleUpdate(document: vscode.TextDocument, delayMs: number = DEBOUNC
         debounceTimers.delete(documentKey);
         updateGlyphDecorations(document);
     }, delayMs));
+}
+
+function provideGlyphHover(document: vscode.TextDocument, position: vscode.Position): vscode.Hover | undefined {
+    if (!enabled) {
+        return undefined;
+    }
+    const text = document.getText();
+    let matches;
+    try {
+        matches = scanGlyphs(text, maxGlyphsPerFile);
+    } catch {
+        return undefined;
+    }
+
+    const offset = document.offsetAt(position);
+    for (const glyph of matches) {
+        if (offset < glyph.offset || !isValidPathData(glyph.d)) {
+            continue;
+        }
+        const tagEnd = text.indexOf('>', glyph.offset);
+        if (tagEnd < 0 || offset > tagEnd) {
+            continue;
+        }
+
+        const dark = vscode.window.activeColorTheme.kind === vscode.ColorThemeKind.Dark
+            || vscode.window.activeColorTheme.kind === vscode.ColorThemeKind.HighContrast;
+        const preview = glyphSvgDataUri(glyph.d, glyph.fill, glyph.horizAdvX, glyph.unitsPerEm, {
+            renderMode,
+            strokeWidth,
+            themeColor: dark ? DARK_THEME_COLOR : LIGHT_THEME_COLOR,
+            iconPixels: HOVER_PREVIEW_PIXELS,
+            ascent: glyph.ascent,
+            descent: glyph.descent,
+        });
+
+        const label = glyph.glyphName ?? glyph.unicode ?? 'glyph';
+        const markdown = new vscode.MarkdownString();
+        markdown.appendMarkdown(`![${label.replace(/[[\]]/g, '')}](${preview})\n\n`);
+        const details = [
+            glyph.glyphName ? `**${glyph.glyphName}**` : undefined,
+            glyph.unicode ? `unicode \`${glyph.unicode}\`` : undefined,
+            `advance \`${glyph.horizAdvX}\``,
+            `em \`${glyph.unitsPerEm}\``,
+        ].filter(Boolean).join(' · ');
+        markdown.appendMarkdown(details);
+
+        const range = new vscode.Range(document.positionAt(glyph.offset), document.positionAt(tagEnd + 1));
+        return new vscode.Hover(markdown, range);
+    }
+    return undefined;
 }
 
 function disposeDecorations(documentKey: string) {
