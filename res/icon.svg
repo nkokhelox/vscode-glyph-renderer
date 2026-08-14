@@ -6,7 +6,7 @@
       <stop offset="100%" stop-color="#a87c14"/>
     </radialGradient>
     <clipPath id="eyeClip">
-      <path d="M 8 128 Q 128 26 248 128 Q 128 230 8 128 Z"/>
+      <path d="M 8 128 Q 128 24 248 128 Q 128 232 8 128 Z"/>
     </clipPath>
   </defs>
 
@@ -19,7 +19,7 @@
   </g>
 
   <!-- eye outline, full width -->
-  <path d="M 8 128 Q 128 26 248 128 Q 128 230 8 128 Z" fill="none" stroke="#d9a62e" stroke-width="13" stroke-linejoin="round"/>
+  <path d="M 8 128 Q 128 24 248 128 Q 128 232 8 128 Z" fill="none" stroke="#d9a62e" stroke-width="13" stroke-linejoin="round"/>
 
   <!-- the word on the iris -->
   <text x="128" y="141" text-anchor="middle"
