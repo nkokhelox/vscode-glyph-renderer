@@ -6,7 +6,9 @@ import { glyphSvgDataUri, RenderMode } from './glyphSvg';
 const LIGHT_THEME_COLOR = '#424242';
 const DARK_THEME_COLOR = '#C5C5C5';
 const DEBOUNCE_MS = 300;
-const HOVER_PREVIEW_PIXELS = 500;
+// The editor hover caps its height at max(editorHeight/4, 250px); a 200px
+// square image plus the one-line caption fits that floor with no scrollbars.
+const HOVER_PREVIEW_PIXELS = 200;
 
 let enabled = true;
 let renderMode: RenderMode = 'mixed';
