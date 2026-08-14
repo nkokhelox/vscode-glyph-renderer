@@ -9,6 +9,19 @@ function sleep(ms: number): Promise<void> {
     return new Promise(resolve => setTimeout(resolve, ms));
 }
 
+// Settings writes land asynchronously (slow on CI runners): poll instead of
+// sleeping a fixed interval.
+async function waitFor(condition: () => boolean, timeoutMs = 5000): Promise<boolean> {
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+        if (condition()) {
+            return true;
+        }
+        await sleep(50);
+    }
+    return condition();
+}
+
 async function openFixture(name: string): Promise<vscode.TextEditor> {
     const document = await vscode.workspace.openTextDocument(path.join(FIXTURES, name));
     const editor = await vscode.window.showTextDocument(document);
@@ -28,11 +41,13 @@ suite('extension', () => {
         const commands = await vscode.commands.getCommands(true);
         assert.ok(commands.includes('extension.toggleGlyphRendering'));
         await vscode.commands.executeCommand('extension.toggleGlyphRendering');
-        await sleep(200);
-        assert.strictEqual(vscode.workspace.getConfiguration('glyph-renderer').get('enabled'), false);
+        assert.strictEqual(await waitFor(() =>
+            vscode.workspace.getConfiguration('glyph-renderer').get('enabled') === false), true,
+            'toggle did not disable rendering');
         await vscode.commands.executeCommand('extension.toggleGlyphRendering');
-        await sleep(200);
-        assert.strictEqual(vscode.workspace.getConfiguration('glyph-renderer').get('enabled'), true);
+        assert.strictEqual(await waitFor(() =>
+            vscode.workspace.getConfiguration('glyph-renderer').get('enabled') === true), true,
+            'toggle did not re-enable rendering');
     });
 
     test('decorates an SVG font file without throwing', async () => {
