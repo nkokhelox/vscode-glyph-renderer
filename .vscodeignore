@@ -6,6 +6,7 @@ src/**
 out/**
 sample/**
 dist/**/*.map
+res/icon.svg
 esbuild.mjs
 eslint.config.mjs
 tsconfig.json
