@@ -1,0 +1,117 @@
+{
+    "preview": true,
+    "version": "0.0.1",
+    "icon": "res/icon.png",
+    "publisher": "nkokhelox",
+    "name": "vscode-glyph-renderer",
+    "displayName": "Glyph Renderer",
+    "description": "Render every valid SVG font glyph as an inline icon immediately before its <glyph> element, in any file type.",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/nkokhelox/vscode-glyph-renderer"
+    },
+    "bugs": {
+        "url": "https://github.com/nkokhelox/vscode-glyph-renderer/issues"
+    },
+    "engines": {
+        "vscode": "^1.85.0"
+    },
+    "license": "MIT",
+    "keywords": [
+        "svg",
+        "font",
+        "glyph",
+        "icon",
+        "inline",
+        "decoration"
+    ],
+    "categories": [
+        "Other",
+        "Visualization"
+    ],
+    "activationEvents": [
+        "onStartupFinished"
+    ],
+    "main": "./dist/extension.js",
+    "contributes": {
+        "commands": [
+            {
+                "command": "extension.toggleGlyphRendering",
+                "title": "Toggle Inline Glyph Rendering",
+                "category": "Glyph Renderer"
+            }
+        ],
+        "configuration": {
+            "title": "Glyph Renderer",
+            "type": "object",
+            "properties": {
+                "glyph-renderer.enabled": {
+                    "order": 0,
+                    "description": "Render each valid SVG font glyph inline, immediately before its <glyph> element.",
+                    "scope": "resource",
+                    "type": "boolean",
+                    "default": true
+                },
+                "glyph-renderer.iconRenderMode": {
+                    "order": 1,
+                    "description": "Specifies how glyph icons are rendered",
+                    "default": "mixed",
+                    "scope": "resource",
+                    "type": "string",
+                    "enum": [
+                        "mixed",
+                        "fill",
+                        "stroke",
+                        "both"
+                    ],
+                    "enumDescriptions": [
+                        "Draw only the fill color excluding the path stroke, switch to path stroke only for a glyph with fill='none' property.",
+                        "Draw only the fill color excluding the path stroke",
+                        "Draw only the path stroke excluding the fill color",
+                        "Draw both the path stroke and the fill color."
+                    ]
+                },
+                "glyph-renderer.strokeWidth": {
+                    "order": 2,
+                    "description": "Specifies the strokeWidth (in glyph units) for when rendering icons in stroke mode",
+                    "scope": "resource",
+                    "type": "integer",
+                    "maximum": 60,
+                    "default": 10,
+                    "minimum": 1
+                },
+                "glyph-renderer.maxGlyphsPerFile": {
+                    "order": 3,
+                    "description": "Stop rendering after this many glyphs in one file (each distinct glyph costs an editor decoration type)",
+                    "scope": "resource",
+                    "type": "integer",
+                    "default": 500,
+                    "minimum": 1
+                }
+            }
+        }
+    },
+    "scripts": {
+        "compile": "node esbuild.mjs",
+        "watch": "node esbuild.mjs --watch",
+        "compile-tests": "tsc -p . --outDir out",
+        "lint": "eslint src",
+        "pretest": "npm run compile-tests && npm run compile && npm run lint",
+        "test": "vscode-test",
+        "vscode:prepublish": "npm run compile -- --production",
+        "package": "vsce package",
+        "installExt": "code --install-extension ./*.vsix"
+    },
+    "devDependencies": {
+        "@types/mocha": "^10.0.0",
+        "@types/node": "20.x",
+        "@types/vscode": "^1.85.0",
+        "@vscode/test-cli": "^0.0.15",
+        "@vscode/test-electron": "^3.1.0",
+        "@vscode/vsce": "^3.9.2",
+        "esbuild": "^0.24.0",
+        "eslint": "^9.0.0",
+        "typescript": "^5.5.0",
+        "typescript-eslint": "^8.0.0"
+    }
+}
