@@ -113,15 +113,19 @@ function provideGlyphHover(document: vscode.TextDocument, position: vscode.Posit
         });
 
         const label = glyph.glyphName ?? glyph.unicode ?? 'glyph';
-        const markdown = new vscode.MarkdownString();
-        markdown.appendMarkdown(`![${label.replace(/[[\]]/g, '')}](${preview})\n\n`);
+        // Table cells must not break the row: escape pipes and strip newlines.
+        const cellSafe = (value: string) => value.replace(/\|/g, '\\|').replace(/\s+/g, ' ');
         const details = [
-            glyph.glyphName ? `**${glyph.glyphName}**` : undefined,
-            glyph.unicode ? `unicode \`${glyph.unicode}\`` : undefined,
+            glyph.glyphName ? `**${cellSafe(glyph.glyphName)}**` : undefined,
+            glyph.unicode ? `unicode \`${cellSafe(glyph.unicode)}\`` : undefined,
             `advance \`${glyph.horizAdvX}\``,
             `em \`${glyph.unitsPerEm}\``,
-        ].filter(Boolean).join(' · ');
-        markdown.appendMarkdown(details);
+        ].filter(Boolean).join('<br>');
+        // Icon on the left, details listed to its right (table = two columns).
+        const markdown = new vscode.MarkdownString();
+        markdown.supportHtml = true;
+        markdown.appendMarkdown(
+            `|  |  |\n| --- | --- |\n| ![${cellSafe(label.replace(/[[\]]/g, ''))}](${preview}) | ${details} |\n`);
 
         const range = new vscode.Range(document.positionAt(glyph.offset), document.positionAt(tagEnd + 1));
         return new vscode.Hover(markdown, range);
