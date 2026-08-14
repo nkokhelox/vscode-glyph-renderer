@@ -10,3 +10,4 @@ jobs:
     with:
       bump: minor
     secrets: inherit
+
