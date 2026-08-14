@@ -85,7 +85,7 @@
                     "description": "Stop rendering after this many glyphs in one file (each distinct glyph costs an editor decoration type)",
                     "scope": "resource",
                     "type": "integer",
-                    "default": 500,
+                    "default": 1000,
                     "minimum": 1
                 }
             }

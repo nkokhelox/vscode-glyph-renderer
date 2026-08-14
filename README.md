@@ -29,7 +29,7 @@ This extension contributes the following settings:
 - `glyph-renderer.strokeWidth`: `integer`
   - The stroke width (in glyph units) used by the stroke render modes.
 - `glyph-renderer.maxGlyphsPerFile`: `integer`
-  - **(default 500)** stop rendering after this many glyphs in one file — each distinct glyph costs one
+  - **(default 1000)** stop rendering after this many glyphs in one file — each distinct glyph costs one
     editor decoration type, so very large icon fonts truncate at this cap.
 
 ## Features

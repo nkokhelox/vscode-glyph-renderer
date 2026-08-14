@@ -13,7 +13,7 @@ const HOVER_PREVIEW_PIXELS = 200;
 let enabled = true;
 let renderMode: RenderMode = 'mixed';
 let strokeWidth = 10;
-let maxGlyphsPerFile = 500;
+let maxGlyphsPerFile = 1000;
 
 const glyphDecorations = new Map<string, vscode.TextEditorDecorationType[]>();
 const debounceTimers = new Map<string, NodeJS.Timeout>();
@@ -64,7 +64,7 @@ function loadConfig() {
     enabled = config.get('enabled', true);
     renderMode = config.get('iconRenderMode', 'mixed') as RenderMode;
     strokeWidth = config.get('strokeWidth', 10);
-    maxGlyphsPerFile = config.get('maxGlyphsPerFile', 500);
+    maxGlyphsPerFile = config.get('maxGlyphsPerFile', 1000);
 }
 
 function scheduleUpdate(document: vscode.TextDocument, delayMs: number = DEBOUNCE_MS) {
